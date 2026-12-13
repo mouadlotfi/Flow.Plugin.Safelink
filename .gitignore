@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+SafelinkFlow-*.zip
+plugin.log
+Safelink*.zip

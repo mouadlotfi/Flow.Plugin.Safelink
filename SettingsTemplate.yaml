@@ -1,0 +1,12 @@
+body:
+  - type: textBlock
+    attributes:
+      description: >-
+        Which Safelink instance to call. Keep the default for the public service, or
+        point it at your own mirror - it must expose /api/clean and /api/alt.
+  - type: input
+    attributes:
+      name: api_base
+      label: API base URL
+      description: Scheme is optional, a trailing slash is ignored, unusable values fall back to the default.
+      defaultValue: https://safelink.mouadlotfi.com

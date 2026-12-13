@@ -1,0 +1,134 @@
+Metadata-Version: 2.4
+Name: pyflowlauncher
+Version: 1.2.2
+Summary: Python library to help build Flow Launcher plugins.
+Author-email: William McAllister <dev.garulf@gmail.com>
+License: MIT
+Project-URL: Repository, https://github.com/Garulf/pyFlowLauncher
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Programming Language :: Python :: 3.8
+Classifier: Programming Language :: Python :: 3.9
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Typing :: Typed
+Requires-Python: >=3.8
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Requires-Dist: typing_extensions>=4.8.0; python_version < "3.11"
+Provides-Extra: all
+Requires-Dist: typing_extensions>=4.8.0; extra == "all"
+Dynamic: license-file
+
+[![Tests Workflow Status](https://img.shields.io/github/actions/workflow/status/garulf/pyflowlauncher/tests.yaml?style=flat-square&label=tests)](https://github.com/Garulf/pyFlowLauncher/actions/workflows/tests.yaml) 
+[![Docs Workflow Status](https://img.shields.io/github/actions/workflow/status/garulf/pyflowlauncher/tests.yaml?style=flat-square&label=docs)](https://github.com/Garulf/pyFlowLauncher/actions/workflows/docs.yaml) 
+[![Release Workflow Status](https://img.shields.io/github/actions/workflow/status/garulf/pyflowlauncher/create_release.yaml?style=flat-square&label=release)](https://github.com/Garulf/pyFlowLauncher/actions/workflows/create_release.yaml) 
+[![pypi](https://img.shields.io/pypi/v/pyflowlauncher?style=flat-square)](https://pypi.org/project/pyflowlauncher/)
+[![PyPI - Python Version](https://img.shields.io/pypi/pyversions/pyflowlauncher)](https://pypi.org/project/pyflowlauncher/)
+[![GitHub License](https://img.shields.io/github/license/garulf/pyflowlauncher?style=flat-square)](./LICENSE)
+[![buymeacoffee](https://img.shields.io/badge/buy%20me%20a%20coffee-yellow.svg?style=flat-square&logo=buymeacoffee&logoColor=000)](https://www.buymeacoffee.com/garulf)
+
+# pyFlowLauncher
+
+pyFlowLauncher is an API that allows you to quickly create plugins for Flow Launcher!
+
+## Installation
+
+Install via pip:
+
+```py
+python -m pip install pyflowlauncher[all]
+```
+
+> [!IMPORTANT]
+> Please use the `[all]` flag in order to support Python versions older then `3.11`.
+
+## Usage
+
+### Basic plugin
+
+A basic plugin using a function as the query method.
+
+```py
+from pyflowlauncher import Plugin, Result
+
+plugin = Plugin()
+
+
+@plugin.on_method
+def query(query: str):
+    yield Result(
+        title="This is a title!",
+        subtitle="This is the subtitle!",
+        icon="icon.png"
+    )
+
+
+plugin.run()
+```
+
+Methods decorated with `@plugin.on_method` can `yield` one or more `Result` objects, return a list of `Result` objects, or return a single `Result` — the framework normalizes all forms into the correct response automatically.
+
+### Advanced plugin
+
+A more advanced usage using a `Method` class as the query method.
+
+```py
+from pyflowlauncher import Plugin, Result, Method
+from .models.json_rpc import JsonRPCResponse
+
+plugin = Plugin()
+
+
+class Query(Method):
+
+    def __call__(self, query: str) -> JsonRPCResponse:
+        r = Result(
+            title="This is a title!",
+            subtitle="This is the subtitle!"
+        )
+        self.add_result(r)
+        return self.return_results()
+
+plugin.add_method(Query())
+plugin.run()
+```
+
+### Context menus
+
+`Plugin` ships with a built-in `context_menu` method: put `Result` objects in a
+result's `context_data` and they become that result's context menu — no handler
+code required.
+
+```py
+from pyflowlauncher import Plugin, Result
+
+plugin = Plugin()
+
+
+@plugin.on_method
+def query(query: str):
+    yield Result(
+        title="This is a title!",
+        subtitle="Right-click me for a context menu.",
+        context_data=[
+            Result(title="This is a context menu item!"),
+            Result(title="So is this!"),
+        ],
+    )
+
+
+plugin.run()
+```
+
+Menu items are full `Result` objects, so they can carry actions via
+`add_action()` just like query results.
+
+If you need more control (for example, building the menu lazily when it is
+opened), register your own `context_menu` — it replaces the built-in one:
+
+```py
+@plugin.on_method
+def context_menu(context_data):
+    yield Result(title=f"Menu for {context_data[0]}")
+```

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://www.flowlauncher.com/schemas/plugin.schema.json",
+  "ID": "d7b876be3d14185b4fe6da2769dc7263",
+  "ActionKeyword": "sl",
+  "Name": "Safelink",
+  "Description": "Remove tracking parameters and open private alternative frontends",
+  "Author": "mouadlotfi",
+  "Version": "1.0.0",
+  "Language": "python_v2",
+  "Website": "https://github.com/mouadlotfi/Flow.Plugin.Safelink",
+  "IcoPath": "Images/icon.png",
+  "ExecuteFileName": "run.py",
+  "MinimumAppVersion": "2.0.0"
+}
